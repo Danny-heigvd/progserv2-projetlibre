@@ -1,11 +1,8 @@
 <?php
 require_once __DIR__ . '/../utils/autoloader.php';
 
-$idQuestion = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
-if ($idQuestion === null) {
-    $idQuestion = 1;
-}
+// Récupération et vérification de l'identifiant de la question (question 1 par défaut)
+$idQuestion = filter_var($_GET['id'] ?? 1, FILTER_VALIDATE_INT);
 
 if ($idQuestion === false || $idQuestion < 1) {
     http_response_code(400);
@@ -13,12 +10,14 @@ if ($idQuestion === false || $idQuestion < 1) {
 }
 
 try {
+    // Connexion à la base de données
     $database = new Database();
 
     $repository = new QuestionRepository(
         $database->getConnection()
     );
 
+    // Récupération de la question
     $question = $repository->findById($idQuestion);
 } catch (PDOException $e) {
     error_log($e->getMessage());
@@ -26,25 +25,25 @@ try {
     exit('Erreur de connexion à la base de données.');
 }
 
+// Si la question n'existe pas
 if ($question === null) {
     http_response_code(404);
     exit('Question introuvable.');
 }
+
 $quiz = new Quiz([$question], 1);
 
 $resultat = null;
 $score = null;
 $message = null;
 
+// Traitement de la réponse envoyée
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $idOption = filter_input(
-        INPUT_POST,
-        'option',
-        FILTER_VALIDATE_INT
-    );
+    // Récupération et vérification de la réponse choisie
+    $idOption = filter_var($_POST['option'] ?? null, FILTER_VALIDATE_INT);
 
-    if ($idOption === false || $idOption === null || $idOption < 1) {
+    if ($idOption === false || $idOption < 1) {
         $message = 'Sélectionne une réponse.';
     } else {
 
@@ -75,14 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <p>Question de test</p>
 
     <h2>
-        <?= htmlspecialchars(
-            $question->getEnonce(),
-            ENT_QUOTES,
-            'UTF-8'
-        ) ?>
+        <?= htmlspecialchars($question->getEnonce()) ?>
     </h2>
 
-    <form action="quiz.php?id=<?= $question->getId() ?>" method="post">
+    <form action="quiz.php?id=<?= htmlspecialchars($question->getId()) ?>" method="post">
 
         <?php foreach ($question->getOptions() as $option): ?>
 
@@ -91,14 +86,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input
                         type="radio"
                         name="option"
-                        value="<?= $option->getId() ?>"
+                        value="<?= htmlspecialchars($option->getId()) ?>"
                         required>
 
-                    <?= htmlspecialchars(
-                        $option->getLibelle(),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
+                    <?= htmlspecialchars($option->getLibelle()) ?>
                 </label>
             </p>
 
@@ -109,11 +100,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </button>
 
     </form>
+
     <?php if ($message !== null): ?>
         <p>
-            <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+            <?= htmlspecialchars($message) ?>
         </p>
     <?php endif; ?>
+
     <?php if ($resultat !== null): ?>
 
         <hr>
@@ -125,15 +118,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </h2>
 
         <p>
-            Score du test : <?= $score ?> / 1 point
+            Score du test : <?= htmlspecialchars($score) ?> / 1 point
         </p>
 
         <p>
-            <?= htmlspecialchars(
-                $question->getExplication() ?? '',
-                ENT_QUOTES,
-                'UTF-8'
-            ) ?>
+            <?= htmlspecialchars($question->getExplication() ?? '') ?>
         </p>
 
     <?php endif; ?>

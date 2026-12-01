@@ -8,73 +8,95 @@ class QuestionRepository {
     }
 
     public function findById(int $id): ?Question {
-        $sql = "SELECT id_question, enonce, explication_reponse, image,
-                       id_jeu, id_difficulte
-                FROM question
-                WHERE id_question = :id";
+        // Définition de la requête SQL pour récupérer une question
+        $sql = "SELECT id_question, enonce, explication_reponse, image, id_jeu, id_difficulte FROM question WHERE id_question = :id";
 
-        $requete = $this->pdo->prepare($sql);
-        $requete->execute(['id' => $id]);
+        // Préparation de la requête SQL
+        $stmt = $this->pdo->prepare($sql);
 
-        $ligne = $requete->fetch(PDO::FETCH_ASSOC);
+        // Lien avec le paramètre
+        $stmt->bindValue(':id', $id);
 
-        if ($ligne === false) {
+        // Exécution de la requête SQL
+        $stmt->execute();
+
+        // Récupération de la question
+        $ligne = $stmt->fetch();
+
+        // Si la question n'existe pas
+        if (!$ligne) {
             return null;
         }
 
+        // Retour de la question
         return $this->creerQuestion($ligne);
     }
 
     public function findByDifficulte(int $idDifficulte): array {
-        $sql = "SELECT id_question, enonce, explication_reponse, image,
-                       id_jeu, id_difficulte
-                FROM question
-                WHERE id_difficulte = :difficulte
-                ORDER BY id_question";
+        // Définition de la requête SQL pour récupérer les questions d'une difficulté
+        $sql = "SELECT id_question, enonce, explication_reponse, image, id_jeu, id_difficulte FROM question WHERE id_difficulte = :difficulte ORDER BY id_question";
 
-        $requete = $this->pdo->prepare($sql);
-        $requete->execute(['difficulte' => $idDifficulte]);
+        // Préparation de la requête SQL
+        $stmt = $this->pdo->prepare($sql);
 
-        $questions = [];
+        // Lien avec le paramètre
+        $stmt->bindValue(':difficulte', $idDifficulte);
 
-        foreach ($requete->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
-            $questions[] = $this->creerQuestion($ligne);
-        }
+        // Exécution de la requête SQL
+        $stmt->execute();
 
+        // Récupération de toutes les questions
+        $questions = $stmt->fetchAll();
+
+        // Transformation des tableaux associatifs en objets Question
+        $questions = array_map(function ($questionData) {
+            return $this->creerQuestion($questionData);
+        }, $questions);
+
+        // Retour de toutes les questions
         return $questions;
     }
+
     public function getOptions(int $idQuestion): array {
-        $sql = "SELECT id_option, libelle, est_correcte
-                FROM option_reponse
-                WHERE id_question = :question
-                ORDER BY position, id_option";
+        // Définition de la requête SQL pour récupérer les réponses d'une question
+        $sql = "SELECT id_option, libelle, est_correcte FROM option_reponse WHERE id_question = :question ORDER BY position, id_option";
 
-        $requete = $this->pdo->prepare($sql);
-        $requete->execute(['question' => $idQuestion]);
+        // Préparation de la requête SQL
+        $stmt = $this->pdo->prepare($sql);
 
-        $options = [];
+        // Lien avec le paramètre
+        $stmt->bindValue(':question', $idQuestion);
 
-        foreach ($requete->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
-            $options[] = new OptionReponse(
-                (int) $ligne['id_option'],
-                $ligne['libelle'],
-                (bool) $ligne['est_correcte']
+        // Exécution de la requête SQL
+        $stmt->execute();
+
+        // Récupération de toutes les réponses
+        $options = $stmt->fetchAll();
+
+        // Transformation des tableaux associatifs en objets OptionReponse
+        $options = array_map(function ($optionData) {
+            return new OptionReponse(
+                $optionData['id_option'],
+                $optionData['libelle'],
+                $optionData['est_correcte']
             );
-        }
+        }, $options);
 
+        // Retour de toutes les réponses
         return $options;
     }
 
     private function creerQuestion(array $ligne): Question {
         $question = new Question(
-            (int) $ligne['id_question'],
+            $ligne['id_question'],
             $ligne['enonce'],
             $ligne['explication_reponse'],
             $ligne['image'],
-            (int) $ligne['id_jeu'],
-            (int) $ligne['id_difficulte']
+            $ligne['id_jeu'],
+            $ligne['id_difficulte']
         );
 
+        // Ajout des réponses à la question
         foreach ($this->getOptions($question->getId()) as $option) {
             $question->ajouterOption($option);
         }

@@ -3,11 +3,11 @@
 require_once __DIR__ . '/../utils/autoloader.php';
 
 try {
-    // Connexion à MariaDB
+    // Connexion à la base de données
     $database = new Database();
     $pdo = $database->getConnection();
 
-    // Récupération des jeux
+    // Récupération de tous les jeux
     $jeuRepository = new JeuRepository($pdo);
     $jeux = $jeuRepository->findAll();
 } catch (PDOException $e) {
@@ -36,7 +36,7 @@ try {
 
         <article>
             <h3>
-                <?= htmlspecialchars($jeu->getTitre(), ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars($jeu->getTitre()) ?>
             </h3>
 
             <p>
@@ -45,9 +45,9 @@ try {
             </p>
 
             <p>
-                <?= htmlspecialchars($jeu->getResume() ?? 'Aucun résumé', ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars($jeu->getResume() ?? 'Aucun résumé') ?>
             </p>
-            <a href="jeu.php?id=<?= $jeu->getId() ?>">
+            <a href="jeu.php?id=<?= htmlspecialchars($jeu->getId()) ?>">
                 Découvrir le jeu
             </a>
         </article>

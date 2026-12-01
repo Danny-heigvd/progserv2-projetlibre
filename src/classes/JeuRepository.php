@@ -7,35 +7,38 @@ class JeuRepository {
         $this->pdo = $pdo;
     }
 
-
     public function findAll(): array {
         $sql = "SELECT id_jeu, titre, resume, date_sortie
                 FROM jeu
                 ORDER BY date_sortie ASC, id_jeu ASC";
 
-        $resultats = $this->pdo
-            ->query($sql)
-            ->fetchAll(PDO::FETCH_ASSOC);
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute();
+
+        $lignes = $stmt->fetchAll();
 
         $jeux = [];
 
-        foreach ($resultats as $ligne) {
+        foreach ($lignes as $ligne) {
             $jeux[] = $this->creerJeu($ligne);
         }
 
         return $jeux;
     }
 
-
     public function findById(int $id): ?Jeu {
         $sql = "SELECT id_jeu, titre, resume, date_sortie
                 FROM jeu
                 WHERE id_jeu = :id";
 
-        $requete = $this->pdo->prepare($sql);
-        $requete->execute(['id' => $id]);
+        $stmt = $this->pdo->prepare($sql);
 
-        $ligne = $requete->fetch(PDO::FETCH_ASSOC);
+        $stmt->bindValue(':id', $id);
+
+        $stmt->execute();
+
+        $ligne = $stmt->fetch();
 
         if ($ligne === false) {
             return null;
@@ -44,16 +47,17 @@ class JeuRepository {
         return $this->creerJeu($ligne);
     }
 
-
     public function findFeatured(): ?Jeu {
         $sql = "SELECT id_jeu, titre, resume, date_sortie
                 FROM jeu
                 WHERE est_en_vedette = 1
                 LIMIT 1";
 
-        $ligne = $this->pdo
-            ->query($sql)
-            ->fetch(PDO::FETCH_ASSOC);
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute();
+
+        $ligne = $stmt->fetch();
 
         if ($ligne === false) {
             return null;
@@ -65,13 +69,14 @@ class JeuRepository {
     public function updateResume(Jeu $jeu): void {
         $sql = "UPDATE jeu SET resume = :resume WHERE id_jeu = :id";
 
-        $requete = $this->pdo->prepare($sql);
+        $stmt = $this->pdo->prepare($sql);
 
-        $requete->execute([
-            'resume' => $jeu->getResume(),
-            'id' => $jeu->getId()
-        ]);
+        $stmt->bindValue(':resume', $jeu->getResume());
+        $stmt->bindValue(':id', $jeu->getId());
+
+        $stmt->execute();
     }
+
     private function creerJeu(array $ligne): Jeu {
         return new Jeu(
             (int) $ligne['id_jeu'],

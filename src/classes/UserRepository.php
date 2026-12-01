@@ -14,7 +14,7 @@ class UserRepository {
         }
 
         $sql = "INSERT INTO utilisateur (pseudo, email, mot_de_passe)
-                        VALUES (:pseudo, :email, :mot_de_passe)";
+                VALUES (:pseudo, :email, :mot_de_passe)";
 
         $stmt = $this->pdo->prepare($sql);
 
@@ -39,17 +39,19 @@ class UserRepository {
         return $stmt->fetch() !== false;
     }
 
+    // Retourne l'utilisateur si l'e-mail et le mot de passe sont corrects, sinon null
     public function authentifier(string $email, string $password): ?User {
         $sql = "SELECT id_utilisateur, pseudo, email, mot_de_passe, points_total
-        FROM utilisateur
-        WHERE email = :email AND est_actif = 1";
+                FROM utilisateur
+                WHERE email = :email AND est_actif = 1";
 
         $stmt = $this->pdo->prepare($sql);
 
         $stmt->bindValue(':email', $email);
 
         $stmt->execute();
-        $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $ligne = $stmt->fetch();
 
         if ($ligne === false || !password_verify($password, $ligne['mot_de_passe'])) {
             return null;
@@ -63,15 +65,21 @@ class UserRepository {
         );
     }
 
+    // Récupérer tous les utilisateurs
     public function getUsers(): array {
         $sql = "SELECT id_utilisateur, pseudo, email, points_total
-            FROM utilisateur ORDER BY id_utilisateur DESC";
+                FROM utilisateur
+                ORDER BY id_utilisateur DESC";
 
-        $resultat = $this->pdo->query($sql);
-        $resultat->execute();
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute();
+
+        $lignes = $stmt->fetchAll();
+
         $users = [];
 
-        while ($ligne = $resultat->fetch(PDO::FETCH_ASSOC)) {
+        foreach ($lignes as $ligne) {
             $users[] = new User(
                 $ligne['id_utilisateur'],
                 $ligne['pseudo'],
@@ -84,11 +92,13 @@ class UserRepository {
     }
 
     // Supprimer un utilisateur
-    public function deleteUser(int $id): void {
+    public function deleteUser(int $id): bool {
         $sql = "DELETE FROM utilisateur WHERE id_utilisateur = :id";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
+
+        $stmt->bindValue(':id', $id);
+
+        return $stmt->execute();
     }
 }

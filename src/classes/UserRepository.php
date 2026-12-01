@@ -7,56 +7,70 @@ class UserRepository {
         $this->pdo = $pdo;
     }
 
-    // Ajouter un utilisateur
     public function addUser(User $user, string $password): void {
+        // Vérification du mot de passe
         if (strlen($password) < 12) {
             throw new InvalidArgumentException('Mot de passe trop court (12 caractères minimum).');
         }
 
-        $sql = "INSERT INTO utilisateur (pseudo, email, mot_de_passe)
-                VALUES (:pseudo, :email, :mot_de_passe)";
+        // Définition de la requête SQL pour ajouter un utilisateur
+        $sql = "INSERT INTO utilisateur (pseudo, email, mot_de_passe) VALUES (:pseudo, :email, :mot_de_passe)";
 
+        // Préparation de la requête SQL
         $stmt = $this->pdo->prepare($sql);
 
+        // Lien avec les paramètres
         $stmt->bindValue(':pseudo', $user->getPseudo());
         $stmt->bindValue(':email', $user->getEmail());
         $stmt->bindValue(':mot_de_passe', password_hash($password, PASSWORD_DEFAULT));
 
+        // Exécution de la requête SQL pour ajouter un utilisateur
         $stmt->execute();
     }
 
-    // Vérifier si un pseudo ou un e-mail est déjà utilisé
     public function existe(string $pseudo, string $email): bool {
+        // Définition de la requête SQL pour chercher un pseudo ou un e-mail
         $sql = "SELECT id_utilisateur FROM utilisateur WHERE pseudo = :pseudo OR email = :email";
 
+        // Préparation de la requête SQL
         $stmt = $this->pdo->prepare($sql);
 
+        // Lien avec les paramètres
         $stmt->bindValue(':pseudo', $pseudo);
         $stmt->bindValue(':email', $email);
 
+        // Exécution de la requête SQL
         $stmt->execute();
 
-        return $stmt->fetch() !== false;
-    }
-
-    // Retourne l'utilisateur si l'e-mail et le mot de passe sont corrects, sinon null
-    public function authentifier(string $email, string $password): ?User {
-        $sql = "SELECT id_utilisateur, pseudo, email, mot_de_passe, points_total
-                FROM utilisateur
-                WHERE email = :email AND est_actif = 1";
-
-        $stmt = $this->pdo->prepare($sql);
-
-        $stmt->bindValue(':email', $email);
-
-        $stmt->execute();
-
+        // Récupération de l'utilisateur trouvé (false s'il n'y en a pas)
         $ligne = $stmt->fetch();
 
-        if ($ligne === false || !password_verify($password, $ligne['mot_de_passe'])) {
+        // Retour : vrai si le pseudo ou l'e-mail existe déjà
+        return $ligne !== false;
+    }
+
+    public function authentifier(string $email, string $password): ?User {
+        // Définition de la requête SQL pour récupérer l'utilisateur
+        $sql = "SELECT id_utilisateur, pseudo, email, mot_de_passe, points_total FROM utilisateur WHERE email = :email AND est_actif = 1";
+
+        // Préparation de la requête SQL
+        $stmt = $this->pdo->prepare($sql);
+
+        // Lien avec le paramètre
+        $stmt->bindValue(':email', $email);
+
+        // Exécution de la requête SQL
+        $stmt->execute();
+
+        // Récupération de l'utilisateur
+        $ligne = $stmt->fetch();
+
+        // Si l'utilisateur n'existe pas ou si le mot de passe est faux
+        if (!$ligne || !password_verify($password, $ligne['mot_de_passe'])) {
             return null;
         }
 
+        // Retour de l'utilisateur
         return new User(
             $ligne['id_utilisateur'],
             $ligne['pseudo'],
@@ -65,40 +79,44 @@ class UserRepository {
         );
     }
 
-    // Récupérer tous les utilisateurs
     public function getUsers(): array {
-        $sql = "SELECT id_utilisateur, pseudo, email, points_total
-                FROM utilisateur
-                ORDER BY id_utilisateur DESC";
+        // Définition de la requête SQL pour récupérer tous les utilisateurs
+        $sql = "SELECT id_utilisateur, pseudo, email, points_total FROM utilisateur ORDER BY id_utilisateur DESC";
 
+        // Préparation de la requête SQL
         $stmt = $this->pdo->prepare($sql);
 
+        // Exécution de la requête SQL
         $stmt->execute();
 
-        $lignes = $stmt->fetchAll();
+        // Récupération de tous les utilisateurs
+        $users = $stmt->fetchAll();
 
-        $users = [];
-
-        foreach ($lignes as $ligne) {
-            $users[] = new User(
-                $ligne['id_utilisateur'],
-                $ligne['pseudo'],
-                $ligne['email'],
-                $ligne['points_total']
+        // Transformation des tableaux associatifs en objets User
+        $users = array_map(function ($userData) {
+            return new User(
+                $userData['id_utilisateur'],
+                $userData['pseudo'],
+                $userData['email'],
+                $userData['points_total']
             );
-        }
+        }, $users);
 
+        // Retour de tous les utilisateurs
         return $users;
     }
 
-    // Supprimer un utilisateur
     public function deleteUser(int $id): bool {
+        // Définition de la requête SQL pour supprimer un utilisateur
         $sql = "DELETE FROM utilisateur WHERE id_utilisateur = :id";
 
+        // Préparation de la requête SQL
         $stmt = $this->pdo->prepare($sql);
 
+        // Lien avec le paramètre
         $stmt->bindValue(':id', $id);
 
+        // Exécution de la requête SQL pour supprimer un utilisateur
         return $stmt->execute();
     }
 }

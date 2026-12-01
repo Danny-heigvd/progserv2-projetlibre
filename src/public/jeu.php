@@ -2,12 +2,36 @@
 
 require_once __DIR__ . '/../utils/autoloader.php';
 
+// Inclusion de l'utilitaire de chargement des traductions
+require_once __DIR__ . '/../i18n/load-translation.php';
+
+// Constantes
+const COOKIE_NAME = 'lang';
+const COOKIE_LIFETIME = 60 * 60 * 24 * 30; // 30 jours
+const DEFAULT_LANG = 'fr';
+
+// Déterminer la langue préférée
+$lang = $_COOKIE[COOKIE_NAME] ?? DEFAULT_LANG;
+
+$traductions = loadTranslation($lang);
+
+// Changer la langue préférée
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['language'])) {
+    $lang = $_POST['language'];
+
+    setcookie(COOKIE_NAME, $lang, time() + COOKIE_LIFETIME);
+
+    // Retour sur la même page
+    header('Location: ' . $_SERVER['REQUEST_URI']);
+    exit;
+}
+
 // Récupération et vérification de l'identifiant du jeu
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
 if ($id === false || $id < 1) {
     http_response_code(400);
-    exit('Identifiant de jeu invalide.');
+    exit($traductions['error_game_invalid']);
 }
 
 try {
@@ -22,19 +46,19 @@ try {
 } catch (PDOException $e) {
     error_log($e->getMessage());
     http_response_code(500);
-    exit('Erreur lors du chargement du jeu.');
+    exit($traductions['error_game_load']);
 }
 
 // Si le jeu n'existe pas
 if ($jeu === null) {
     http_response_code(404);
-    exit('Jeu introuvable.');
+    exit($traductions['error_game_not_found']);
 }
 
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars($lang) ?>">
 
 <head>
     <meta charset="UTF-8">
@@ -43,18 +67,27 @@ if ($jeu === null) {
 
 <body>
 
+    <form method="post">
+        <label for="language"><?= htmlspecialchars($traductions['choose_language']) ?></label>
+        <select name="language" id="language">
+            <option value="fr" <?= $lang === 'fr' ? ' selected' : '' ?>><?= htmlspecialchars($traductions['languages']['fr']) ?></option>
+            <option value="en" <?= $lang === 'en' ? ' selected' : '' ?>><?= htmlspecialchars($traductions['languages']['en']) ?></option>
+        </select>
+        <button type="submit"><?= htmlspecialchars($traductions['change_language']) ?></button>
+    </form>
+
     <h1><?= htmlspecialchars($jeu->getTitre()) ?></h1>
 
     <p>
-        Année :
-        <?= htmlspecialchars($jeu->getAnneeSortie() ?? 'Inconnue') ?>
+        <?= htmlspecialchars($traductions['game_year']) ?>
+        <?= htmlspecialchars($jeu->getAnneeSortie() ?? $traductions['game_year_unknown']) ?>
     </p>
 
     <p>
-        <?= htmlspecialchars($jeu->getResume() ?? 'Aucun résumé') ?>
+        <?= htmlspecialchars($jeu->getResume() ?? $traductions['game_summary_none']) ?>
     </p>
 
-    <p><a href="jeux.php">Retour à la liste des jeux</a></p>
+    <p><a href="jeux.php"><?= htmlspecialchars($traductions['game_back']) ?></a></p>
 
 </body>
 

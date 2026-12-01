@@ -2,19 +2,22 @@
 
 require_once __DIR__ . '/../utils/autoloader.php';
 
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+// Récupération et vérification de l'identifiant du jeu
+$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
-if ($id === false || $id === null || $id < 1) {
+if ($id === false || $id < 1) {
     http_response_code(400);
     exit('Identifiant de jeu invalide.');
 }
 
 try {
+    // Connexion à la base de données
     $database = new Database();
     $jeuRepository = new JeuRepository(
         $database->getConnection()
     );
 
+    // Récupération du jeu
     $jeu = $jeuRepository->findById($id);
 } catch (PDOException $e) {
     error_log($e->getMessage());
@@ -22,6 +25,7 @@ try {
     exit('Erreur lors du chargement du jeu.');
 }
 
+// Si le jeu n'existe pas
 if ($jeu === null) {
     http_response_code(404);
     exit('Jeu introuvable.');
@@ -29,13 +33,29 @@ if ($jeu === null) {
 
 ?>
 
-<h1><?= htmlspecialchars($jeu->getTitre(), ENT_QUOTES, 'UTF-8') ?></h1>
+<!DOCTYPE html>
+<html lang="fr">
 
-<p>
-    Année :
-    <?= htmlspecialchars($jeu->getAnneeSortie() ?? 'Inconnue') ?>
-</p>
+<head>
+    <meta charset="UTF-8">
+    <title><?= htmlspecialchars($jeu->getTitre()) ?></title>
+</head>
 
-<p>
-    <?= htmlspecialchars($jeu->getResume() ?? 'Aucun résumé', ENT_QUOTES, 'UTF-8') ?>
-</p>
+<body>
+
+    <h1><?= htmlspecialchars($jeu->getTitre()) ?></h1>
+
+    <p>
+        Année :
+        <?= htmlspecialchars($jeu->getAnneeSortie() ?? 'Inconnue') ?>
+    </p>
+
+    <p>
+        <?= htmlspecialchars($jeu->getResume() ?? 'Aucun résumé') ?>
+    </p>
+
+    <p><a href="jeux.php">Retour à la liste des jeux</a></p>
+
+</body>
+
+</html>

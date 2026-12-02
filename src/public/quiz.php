@@ -1,12 +1,34 @@
 <?php
 require_once __DIR__ . '/../utils/autoloader.php';
+require_once __DIR__ . '/../i18n/load-translation.php';
+
+// Constantes
+const COOKIE_NAME = 'lang';
+const COOKIE_LIFETIME = 60 * 60 * 24 * 30; // 30 jours
+const DEFAULT_LANG = 'fr';
+
+// Déterminer la langue préférée
+$lang = $_COOKIE[COOKIE_NAME] ?? DEFAULT_LANG;
+
+$traductions = loadTranslation($lang);
+
+// Changer la langue préférée
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['language'])) {
+    $lang = $_POST['language'];
+
+    setcookie(COOKIE_NAME, $lang, time() + COOKIE_LIFETIME);
+
+    // Retour sur la même page
+    header('Location: ' . $_SERVER['REQUEST_URI']);
+    exit;
+}
 
 // Récupération et vérification de l'identifiant de la question (question 1 par défaut)
 $idQuestion = filter_var($_GET['id'] ?? 1, FILTER_VALIDATE_INT);
 
 if ($idQuestion === false || $idQuestion < 1) {
     http_response_code(400);
-    exit('Identifiant de question invalide.');
+    exit($traductions['error_question_invalid']);
 }
 
 try {
@@ -22,13 +44,13 @@ try {
 } catch (PDOException $e) {
     error_log($e->getMessage());
     http_response_code(500);
-    exit('Erreur de connexion à la base de données.');
+    exit($traductions['error_database']);
 }
 
 // Si la question n'existe pas
 if ($question === null) {
     http_response_code(404);
-    exit('Question introuvable.');
+    exit($traductions['error_question_not_found']);
 }
 
 $quiz = new Quiz([$question], 1);
@@ -44,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $idOption = filter_var($_POST['option'] ?? null, FILTER_VALIDATE_INT);
 
     if ($idOption === false || $idOption < 1) {
-        $message = 'Sélectionne une réponse.';
+        $message = $traductions['quiz_select_answer'];
     } else {
 
         $resultat = $quiz->verifierReponse(
@@ -61,17 +83,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars($lang) ?>">
 
 <head>
     <meta charset="UTF-8">
-    <title>Quiz NFS - Test POO</title>
+    <title><?= htmlspecialchars($traductions['quiz_page_title']) ?></title>
 </head>
 
 <body>
 
-    <h1>Quiz Need for Speed</h1>
-    <p>Question de test</p>
+    <form method="post">
+        <label for="language"><?= htmlspecialchars($traductions['choose_language']) ?></label>
+        <select name="language" id="language">
+            <option value="fr" <?= $lang === 'fr' ? ' selected' : '' ?>><?= htmlspecialchars($traductions['languages']['fr']) ?></option>
+            <option value="en" <?= $lang === 'en' ? ' selected' : '' ?>><?= htmlspecialchars($traductions['languages']['en']) ?></option>
+        </select>
+        <button type="submit"><?= htmlspecialchars($traductions['change_language']) ?></button>
+    </form>
+
+    <h1><?= htmlspecialchars($traductions['quiz_heading']) ?></h1>
+    <p><?= htmlspecialchars($traductions['quiz_test_question']) ?></p>
 
     <h2>
         <?= htmlspecialchars($question->getEnonce()) ?>
@@ -96,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endforeach; ?>
 
         <button type="submit">
-            Valider ma réponse
+            <?= htmlspecialchars($traductions['quiz_submit']) ?>
         </button>
 
     </form>
@@ -112,13 +143,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <hr>
 
         <h2>
-            <?= $resultat
-                ? 'Bonne réponse !'
-                : 'Mauvaise réponse.' ?>
+            <?= htmlspecialchars($resultat
+                ? $traductions['quiz_correct']
+                : $traductions['quiz_wrong']) ?>
         </h2>
 
         <p>
-            Score du test : <?= htmlspecialchars($score) ?> / 1 point
+            <?= htmlspecialchars($traductions['quiz_score']) ?> <?= htmlspecialchars($score) ?> / 1 <?= htmlspecialchars($traductions['quiz_point']) ?>
         </p>
 
         <p>

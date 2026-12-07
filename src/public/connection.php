@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 require_once __DIR__ . '/../utils/autoloader.php';
 require_once __DIR__ . '/../i18n/load-translation.php';
 
@@ -43,6 +45,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Connexion réussie
+        $_SESSION['user_id'] = $user->getId();
+        $_SESSION['username'] = $user->getPseudo();
+
         header('Location: index.php');
         exit;
     } catch (InvalidArgumentException $e) {

@@ -46,6 +46,14 @@ CREATE TABLE difficulte (
     CHECK (score_max >= 0)
 );
 
+CREATE TABLE role (
+    id_role INT AUTO_INCREMENT PRIMARY KEY,
+    nom_role VARCHAR(20) NOT NULL UNIQUE
+);
+
+INSERT INTO role (nom_role)
+VALUES ('user'), ('admin');
+
 CREATE TABLE utilisateur (
     id_utilisateur   INT AUTO_INCREMENT PRIMARY KEY,
     pseudo           VARCHAR(50)  NOT NULL UNIQUE,
@@ -53,7 +61,9 @@ CREATE TABLE utilisateur (
     mot_de_passe     VARCHAR(255) NOT NULL,
     est_actif        BOOLEAN   NOT NULL DEFAULT TRUE,
     date_inscription TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    points_total     INTEGER   NOT NULL DEFAULT 0
+    points_total     INTEGER   NOT NULL DEFAULT 0,
+    id_role INT NOT NULL DEFAULT 1,
+FOREIGN KEY (id_role) REFERENCES role(id_role)
 );
 
 CREATE TABLE jeu (

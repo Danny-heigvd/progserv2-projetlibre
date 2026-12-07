@@ -116,6 +116,31 @@ WHERE u.email = :email AND u.est_actif = 1";
         // Retour de tous les utilisateurs
         return $users;
     }
+    public function getUserById(int $id): ?User {
+        $sql = "SELECT u.id_utilisateur, u.pseudo, u.email,
+                   u.points_total, r.nom_role AS role
+            FROM utilisateur u
+            JOIN role r ON u.id_role = r.id_role
+            WHERE u.id_utilisateur = :id";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':id', $id);
+        $stmt->execute();
+
+        $ligne = $stmt->fetch();
+
+        if (!$ligne) {
+            return null;
+        }
+
+        return new User(
+            $ligne['id_utilisateur'],
+            $ligne['pseudo'],
+            $ligne['email'],
+            $ligne['points_total'],
+            $ligne['role']
+        );
+    }
 
     public function deleteUser(int $id): bool {
         // Définition de la requête SQL pour supprimer un utilisateur

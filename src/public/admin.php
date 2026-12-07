@@ -2,6 +2,10 @@
 session_start();
 
 require_once __DIR__ . '/../utils/autoloader.php';
+require_once __DIR__ . '/../i18n/load-translation.php';
+
+$lang = $_COOKIE['lang'] ?? 'fr';
+$traductions = loadTranslation($lang);
 
 // Vérifier si l'utilisateur est connecté
 if (!isset($_SESSION['user_id'])) {
@@ -12,7 +16,7 @@ if (!isset($_SESSION['user_id'])) {
 // Vérifier si l'utilisateur est administrateur
 if (($_SESSION['role'] ?? 'user') !== 'admin') {
     http_response_code(403);
-    exit('Accès refusé.');
+    exit($traductions['admin_access_denied']);
 }
 
 $repository = new UserRepository(
@@ -37,12 +41,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$idUtilisateur || !$idRole || !$roleValide) {
-        $message = 'Données invalides.';
+        $message = $traductions['admin_invalid'];
     } elseif ($idUtilisateur === (int) $_SESSION['user_id']) {
-        $message = 'Vous ne pouvez pas modifier votre propre rôle.';
+        $message = $traductions['admin_self_role'];
     } else {
         $repository->updateRole($idUtilisateur, $idRole);
-        $message = 'Rôle mis à jour.';
+        $message = $traductions['admin_success'];
     }
 }
 
@@ -50,25 +54,25 @@ $users = $repository->getUsers();
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars($lang, ENT_QUOTES, 'UTF-8') ?>">
 
 <head>
     <meta charset="UTF-8">
-    <title>Administration - NFS Archive</title>
+    <title><?= htmlspecialchars($traductions['admin_title']) ?> - NFS Archive</title>
 </head>
 
 <body>
-    <h1>Administration des utilisateurs</h1>
+    <h1><?= htmlspecialchars($traductions['admin_title']) ?></h1>
 
     <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
 
     <table>
         <thead>
             <tr>
-                <th>Pseudo</th>
-                <th>E-mail</th>
-                <th>Rôle actuel</th>
-                <th>Modifier le rôle</th>
+                <th><?= htmlspecialchars($traductions['admin_username']) ?></th>
+                <th><?= htmlspecialchars($traductions['admin_email']) ?></th>
+                <th><?= htmlspecialchars($traductions['admin_current_role']) ?></th>
+                <th><?= htmlspecialchars($traductions['admin_change_role']) ?></th>
             </tr>
         </thead>
 
@@ -77,7 +81,11 @@ $users = $repository->getUsers();
                 <tr>
                     <td><?= htmlspecialchars($user->getPseudo(), ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($user->getEmail(), ENT_QUOTES, 'UTF-8') ?></td>
-                    <td><?= htmlspecialchars($user->getRole(), ENT_QUOTES, 'UTF-8') ?></td>
+                    <td> <?= htmlspecialchars(
+                                $traductions['role_' . $user->getRole()],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
                     <td>
                         <form method="POST">
                             <input
@@ -89,12 +97,18 @@ $users = $repository->getUsers();
                                 <?php foreach ($roles as $role): ?>
                                     <option value="<?= (int) $role['id_role'] ?>"
                                         <?= $user->getRole() === $role['nom_role'] ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($role['nom_role'], ENT_QUOTES, 'UTF-8') ?>
+                                        <?= htmlspecialchars(
+                                            $traductions['role_' . $role['nom_role']],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
 
-                            <button type="submit">Enregistrer</button>
+                            <button type="submit">
+                                <?= htmlspecialchars($traductions['admin_save']) ?>
+                            </button>
                         </form>
                     </td>
                 </tr>
@@ -102,8 +116,17 @@ $users = $repository->getUsers();
         </tbody>
     </table>
 
-    <p><a href="index.php">Retour à l'accueil</a></p>
-    <p><a href="logout.php">Se déconnecter</a></p>
+    <p>
+        <a href="index.php">
+            <?= htmlspecialchars($traductions['common_back_home']) ?>
+        </a>
+    </p>
+
+    <p>
+        <a href="logout.php">
+            <?= htmlspecialchars($traductions['common_logout']) ?>
+        </a>
+    </p>
 </body>
 
 </html>

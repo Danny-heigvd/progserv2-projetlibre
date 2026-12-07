@@ -1,4 +1,5 @@
 <?php
+session_start();
 // Page « Créer un compte »
 require_once __DIR__ . '/../utils/autoloader.php';
 require_once __DIR__ . '/../i18n/load-translation.php';

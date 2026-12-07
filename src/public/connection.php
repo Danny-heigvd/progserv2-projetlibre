@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Connexion réussie
         $_SESSION['user_id'] = $user->getId();
         $_SESSION['username'] = $user->getPseudo();
+        $_SESSION['role'] = $user->getRole();
 
         header('Location: index.php');
         exit;

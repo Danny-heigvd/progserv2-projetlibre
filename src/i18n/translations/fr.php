@@ -430,4 +430,24 @@ return [
     'message_current_password_wrong' => 'Le mot de passe actuel est incorrect.',
     'message_new_passwords_mismatch' => 'Les nouveaux mots de passe ne correspondent pas.',
     'message_password_changed' => 'Votre mot de passe a été modifié.',
+
+    // PROFIL
+    'profile_username' => 'Pseudo',
+    'profile_email' => 'Adresse e-mail',
+    'profile_role' => 'Rôle',
+    'profile_user_not_found' => 'Utilisateur introuvable.',
+    'role_user' => 'Utilisateur',
+    'role_admin' => 'Administrateur',
+
+    // Administration
+    'admin_title' => 'Administration des utilisateurs',
+    'admin_username' => 'Pseudo',
+    'admin_email' => 'Adresse e-mail',
+    'admin_current_role' => 'Rôle actuel',
+    'admin_change_role' => 'Modifier le rôle',
+    'admin_save' => 'Enregistrer',
+    'admin_success' => 'Rôle mis à jour.',
+    'admin_invalid' => 'Données invalides.',
+    'admin_self_role' => 'Vous ne pouvez pas modifier votre propre rôle.',
+    'admin_access_denied' => 'Accès refusé.',
 ];

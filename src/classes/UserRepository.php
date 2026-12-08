@@ -51,7 +51,12 @@ class UserRepository {
 
     public function authentifier(string $email, string $password): ?User {
         // Définition de la requête SQL pour récupérer l'utilisateur
-        $sql = "SELECT id_utilisateur, pseudo, email, mot_de_passe, points_total FROM utilisateur WHERE email = :email AND est_actif = 1";
+        $sql = "SELECT u.id_utilisateur, u.pseudo, u.email,
+       u.mot_de_passe, u.points_total,
+       r.nom_role AS role
+FROM utilisateur u
+JOIN role r ON u.id_role = r.id_role
+WHERE u.email = :email AND u.est_actif = 1";
 
         // Préparation de la requête SQL
         $stmt = $this->pdo->prepare($sql);
@@ -75,13 +80,18 @@ class UserRepository {
             $ligne['id_utilisateur'],
             $ligne['pseudo'],
             $ligne['email'],
-            $ligne['points_total']
+            $ligne['points_total'],
+            $ligne['role']
         );
     }
 
     public function getUsers(): array {
         // Définition de la requête SQL pour récupérer tous les utilisateurs
-        $sql = "SELECT id_utilisateur, pseudo, email, points_total FROM utilisateur ORDER BY id_utilisateur DESC";
+        $sql = "SELECT u.id_utilisateur, u.pseudo, u.email,
+               u.points_total, r.nom_role AS role
+        FROM utilisateur u
+        JOIN role r ON u.id_role = r.id_role
+        ORDER BY u.id_utilisateur DESC";
 
         // Préparation de la requête SQL
         $stmt = $this->pdo->prepare($sql);
@@ -98,12 +108,38 @@ class UserRepository {
                 $userData['id_utilisateur'],
                 $userData['pseudo'],
                 $userData['email'],
-                $userData['points_total']
+                $userData['points_total'],
+                $userData['role']
             );
         }, $users);
 
         // Retour de tous les utilisateurs
         return $users;
+    }
+    public function getUserById(int $id): ?User {
+        $sql = "SELECT u.id_utilisateur, u.pseudo, u.email,
+                   u.points_total, r.nom_role AS role
+            FROM utilisateur u
+            JOIN role r ON u.id_role = r.id_role
+            WHERE u.id_utilisateur = :id";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':id', $id);
+        $stmt->execute();
+
+        $ligne = $stmt->fetch();
+
+        if (!$ligne) {
+            return null;
+        }
+
+        return new User(
+            $ligne['id_utilisateur'],
+            $ligne['pseudo'],
+            $ligne['email'],
+            $ligne['points_total'],
+            $ligne['role']
+        );
     }
 
     public function deleteUser(int $id): bool {
@@ -118,5 +154,40 @@ class UserRepository {
 
         // Exécution de la requête SQL pour supprimer un utilisateur
         return $stmt->execute();
+    }
+
+    public function getRoles(): array {
+        $sql = "SELECT id_role, nom_role FROM role";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function updateRole(int $idUtilisateur, int $idRole): bool {
+        $sql = "UPDATE utilisateur
+            SET id_role = :id_role
+            WHERE id_utilisateur = :id_utilisateur";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->bindValue(':id_role', $idRole);
+        $stmt->bindValue(':id_utilisateur', $idUtilisateur);
+
+        return $stmt->execute();
+    }
+
+    public function addPoints(int $idUtilisateur, int $points): void {
+        $sql = "UPDATE utilisateur
+            SET points_total = points_total + :points
+            WHERE id_utilisateur = :id";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->bindValue(':points', $points);
+        $stmt->bindValue(':id', $idUtilisateur);
+
+        $stmt->execute();
     }
 }

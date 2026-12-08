@@ -430,4 +430,24 @@ return [
     'message_current_password_wrong' => 'The current password is incorrect.',
     'message_new_passwords_mismatch' => 'The new passwords do not match.',
     'message_password_changed' => 'Your password has been changed.',
+
+    // PROFIL
+    'profile_username' => 'Username',
+    'profile_email' => 'Email address',
+    'profile_role' => 'Role',
+    'profile_user_not_found' => 'User not found.',
+    'role_user' => 'User',
+    'role_admin' => 'Administrator',
+
+    // Administration
+    'admin_title' => 'User administration',
+    'admin_username' => 'Username',
+    'admin_email' => 'Email address',
+    'admin_current_role' => 'Current role',
+    'admin_change_role' => 'Change role',
+    'admin_save' => 'Save',
+    'admin_success' => 'Role updated.',
+    'admin_invalid' => 'Invalid data.',
+    'admin_self_role' => 'You cannot change your own role.',
+    'admin_access_denied' => 'Access denied.',
 ];

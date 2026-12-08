@@ -5,12 +5,14 @@ class User {
     private string $pseudo;
     private string $email;
     private int $pointsTotal;
+    private string $role;
 
-    public function __construct(?int $id, string $pseudo, string $email, int $pointsTotal = 0) {
+    public function __construct(?int $id, string $pseudo, string $email, int $pointsTotal = 0, string $role = 'user') {
         $this->id = $id;
         $this->setPseudo($pseudo);
         $this->setEmail($email);
         $this->pointsTotal = $pointsTotal;
+        $this->role = $role;
     }
 
     public function getId(): ?int {
@@ -27,6 +29,10 @@ class User {
 
     public function getPointsTotal(): int {
         return $this->pointsTotal;
+    }
+
+    public function getRole(): string {
+        return $this->role;
     }
 
     public function setPseudo(string $pseudo): void {

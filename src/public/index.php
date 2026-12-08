@@ -37,15 +37,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['language'])) {
     <!-- Navigation -->
     <nav>
         <a href="index.php">
-            <?= htmlspecialchars($traductions['index_title']) ?>
+            <?= htmlspecialchars($traductions['common_nav_home']) ?>
         </a>
 
         <a href="jeux.php">
-            <?= htmlspecialchars($traductions['index_encyclopedia_link']) ?>
+            <?= htmlspecialchars($traductions['common_nav_encyclopedia']) ?>
         </a>
 
         <a href="quiz.php">
-            <?= htmlspecialchars($traductions['index_quiz_link']) ?>
+            <?= htmlspecialchars($traductions['common_nav_quiz']) ?>
         </a>
 
         <?php if (isset($_SESSION['user_id'])): ?>

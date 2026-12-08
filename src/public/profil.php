@@ -47,6 +47,43 @@ if ($user === null) {
 </head>
 
 <body>
+    <nav>
+        <a href="index.php">
+            <?= htmlspecialchars($traductions['common_nav_home']) ?>
+        </a>
+
+        <a href="jeux.php">
+            <?= htmlspecialchars($traductions['common_nav_encyclopedia']) ?>
+        </a>
+
+        <a href="quiz.php">
+            <?= htmlspecialchars($traductions['common_nav_quiz']) ?>
+        </a>
+
+        <?php if (isset($_SESSION['user_id'])): ?>
+
+            <a href="profil.php">
+                <?= htmlspecialchars($traductions['common_menu_profile']) ?>
+            </a>
+
+            <?php if (($_SESSION['role'] ?? 'user') === 'admin'): ?>
+                <a href="admin.php">
+                    <?= htmlspecialchars($traductions['admin_title']) ?>
+                </a>
+            <?php endif; ?>
+
+        <?php else: ?>
+
+            <a href="connection.php">
+                <?= htmlspecialchars($traductions['common_login']) ?>
+            </a>
+
+            <a href="user.php">
+                <?= htmlspecialchars($traductions['login_signup_link']) ?>
+            </a>
+
+        <?php endif; ?>
+    </nav>
 
     <!-- Changement de langue -->
     <form method="POST">

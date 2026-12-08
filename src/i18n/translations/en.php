@@ -450,4 +450,7 @@ return [
     'admin_invalid' => 'Invalid data.',
     'admin_self_role' => 'You cannot change your own role.',
     'admin_access_denied' => 'Access denied.',
+
+    // Administration - Erreur 403
+    'access_denied_text' => 'You do not have the necessary permissions to access this page.',
 ];

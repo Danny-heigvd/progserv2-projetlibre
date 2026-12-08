@@ -1,8 +1,10 @@
 <?php
+// Démarrer la session
 session_start();
 
-$_SESSION = [];
+// Détruit la session
 session_destroy();
 
+// Redirige vers la page d'accueil
 header('Location: index.php');
 exit();

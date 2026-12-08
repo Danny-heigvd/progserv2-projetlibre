@@ -14,9 +14,11 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 // Vérifier si l'utilisateur est administrateur
+// Vérifier si l'utilisateur est administrateur
 if (($_SESSION['role'] ?? 'user') !== 'admin') {
-    http_response_code(403);
-    exit($traductions['admin_access_denied']);
+    // Redirige vers la page 403 si l'utilisateur n'est pas admin
+    header('Location: 403.php');
+    exit();
 }
 
 $repository = new UserRepository(
@@ -85,7 +87,7 @@ $users = $repository->getUsers();
                                 $traductions['role_' . $user->getRole()],
                                 ENT_QUOTES,
                                 'UTF-8'
-                            ) ?>
+                            ) ?></td>
                     <td>
                         <form method="POST">
                             <input

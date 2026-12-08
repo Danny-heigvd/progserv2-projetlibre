@@ -78,6 +78,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $score = $quiz->calculerScore([
             $question->getId() => $idOption
         ]);
+
+        if (
+            isset($_SESSION['user_id']) &&
+            $score > 0 &&
+            !isset($_SESSION['credited_questions'][$idQuestion])
+        ) {
+            $userRepository = new UserRepository(
+                $database->getConnection()
+            );
+
+            $userRepository->addPoints(
+                (int) $_SESSION['user_id'],
+                $score
+            );
+
+            $_SESSION['credited_questions'][$idQuestion] = true;
+        }
     }
 }
 

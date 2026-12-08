@@ -177,4 +177,17 @@ WHERE u.email = :email AND u.est_actif = 1";
 
         return $stmt->execute();
     }
+
+    public function addPoints(int $idUtilisateur, int $points): void {
+        $sql = "UPDATE utilisateur
+            SET points_total = points_total + :points
+            WHERE id_utilisateur = :id";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->bindValue(':points', $points);
+        $stmt->bindValue(':id', $idUtilisateur);
+
+        $stmt->execute();
+    }
 }

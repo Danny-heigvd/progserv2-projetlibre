@@ -14,7 +14,6 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 // Vérifier si l'utilisateur est administrateur
-// Vérifier si l'utilisateur est administrateur
 if (($_SESSION['role'] ?? 'user') !== 'admin') {
     // Redirige vers la page 403 si l'utilisateur n'est pas admin
     header('Location: 403.php');
@@ -30,8 +29,8 @@ $roles = $repository->getRoles();
 
 // Modifier le rôle d'un utilisateur
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $idUtilisateur = filter_input(INPUT_POST, 'id_utilisateur', FILTER_VALIDATE_INT);
-    $idRole = filter_input(INPUT_POST, 'id_role', FILTER_VALIDATE_INT);
+    $idUtilisateur = filter_var($_POST['id_utilisateur'] ?? null, FILTER_VALIDATE_INT);
+    $idRole = filter_var($_POST['id_role'] ?? null, FILTER_VALIDATE_INT);
 
     // Vérifier que le rôle demandé existe
     $roleValide = false;

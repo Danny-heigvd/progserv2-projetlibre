@@ -1,6 +1,6 @@
 <?php
 
-class UserRepository {
+class UserRepository implements UserRepositoryInterface {
     private PDO $pdo;
 
     public function __construct(PDO $pdo) {

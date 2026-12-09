@@ -1,6 +1,6 @@
 <?php
 
-class JeuRepository {
+class JeuRepository implements JeuRepositoryInterface {
     private PDO $pdo;
 
     public function __construct(PDO $pdo) {

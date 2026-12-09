@@ -1,6 +1,6 @@
 <?php
 
-class QuestionRepository {
+class QuestionRepository implements QuestionRepositoryInterface {
     private PDO $pdo;
 
     public function __construct(PDO $pdo) {

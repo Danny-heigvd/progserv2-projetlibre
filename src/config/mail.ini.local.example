@@ -1,0 +1,9 @@
+host = "mailpit"
+port = 1025
+authentication = false
+username = ""
+password = ""
+to_email = "contact@mailpit.localhost"
+to_name = "Equipe NFS Encyclopedia & Quiz"
+from_email = "no-reply@mailpit.localhost"
+from_name = "NFS Archive"

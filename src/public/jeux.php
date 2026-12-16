@@ -66,6 +66,10 @@ try {
             <?= htmlspecialchars($traductions['common_nav_quiz']) ?>
         </a>
 
+        <a href="contact.php">
+            <?= htmlspecialchars($traductions['contact_title']) ?>
+        </a>
+
         <?php if (isset($_SESSION['user_id'])): ?>
 
             <a href="profil.php">

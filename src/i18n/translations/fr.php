@@ -453,4 +453,15 @@ return [
 
     // Administration - Erreur 403
     'access_denied_text' => "Vous n'avez pas les autorisations nécessaires pour accéder à cette page.",
+
+    // Formulaire de contact
+    'contact_title' => 'Nous contacter',
+    'contact_label_name' => 'Nom',
+    'contact_label_email' => 'Adresse e-mail',
+    'contact_label_subject' => 'Sujet',
+    'contact_label_message' => 'Message',
+    'contact_button' => 'Envoyer',
+    'contact_error_required' => 'Tous les champs sont obligatoires.',
+    'contact_error_send' => "Erreur lors de l'envoi de l'e-mail :",
+    'contact_success' => 'Votre message a bien été envoyé.',
 ];

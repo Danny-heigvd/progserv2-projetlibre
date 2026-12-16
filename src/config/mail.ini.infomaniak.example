@@ -1,0 +1,9 @@
+host = "mail.infomaniak.com"
+port = 465
+authentication = true
+username = "ADRESSE_EMAIL_INFOMANIAK"
+password = "MOT_DE_PASSE_A_CHANGER"
+to_email = "ADRESSE_QUI_RECOIT_LES_MESSAGES"
+to_name = "Equipe NFS Encyclopedia & Quiz"
+from_email = "ADRESSE_EMAIL_INFOMANIAK"
+from_name = "NFS Archive"
